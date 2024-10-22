@@ -37,6 +37,7 @@ dependencies = [
     "requests>=2.32.5",
     "requests-ratelimiter>=0.7.0",
     "rich-tables",
+    "ruamel-yaml>=0.18.10",
     "typing_extensions",
     "unidecode>=1.3.6",
 ]
@@ -151,7 +152,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build]
 artifacts = [
-    "man/**"
+    "man/**",
 ]
 
 [tool.hatch.build.targets.wheel]
