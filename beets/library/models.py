@@ -83,7 +83,7 @@ class LibModel(dbcore.Model["Library"]):
         return Path(os.fsdecode(self.path))
 
     def _template_funcs(self) -> Mapping[str, Callable[[str], str]]:
-        funcs = DefaultTemplateFunctions(self, self._db).functions()
+        funcs = DefaultTemplateFunctions(self, self._db).by_name()
         funcs.update(plugins.template_funcs())
         return funcs
 
@@ -1301,11 +1301,6 @@ class DefaultTemplateFunctions:
 
     _prefix = "tmpl_"
 
-    @cached_classproperty
-    def _func_names(cls) -> list[str]:
-        """Names of tmpl_* functions in this class."""
-        return [s for s in dir(cls) if s.startswith(cls._prefix)]
-
     def __init__(self, item: LibModel, lib: Library | None) -> None:
         """Parametrize the functions.
 
@@ -1315,17 +1310,18 @@ class DefaultTemplateFunctions:
         self.item = item
         self.lib = lib
 
-    def functions(self) -> dict[str, Callable[..., str]]:
+    def by_name(self) -> dict[str, Callable[..., str]]:
         """Return a dictionary containing the functions defined in this
         object.
 
         The keys are function names (as exposed in templates)
         and the values are Python functions.
         """
-        out = {}
-        for key in self._func_names:
-            out[key[len(self._prefix) :]] = getattr(self, key)
-        return out
+        return {
+            name.removeprefix(self._prefix): getattr(self, name)
+            for name in dir(self)
+            if name.startswith(self._prefix)
+        }
 
     @staticmethod
     def tmpl_lower(s: str) -> str:
