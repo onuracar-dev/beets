@@ -74,6 +74,9 @@ RECORDING_INCLUDES = [
     "artist-rels",
     "genres",
     "tags",
+    "label-rels",
+    "releases",
+    "media",
 ]
 
 
@@ -291,15 +294,12 @@ class ReleaseEvent(TypedDict):
     date: str
 
 
-class Label(TypedDict):
-    aliases: list[Alias]
+class RelationLabel(TypedDict):
     disambiguation: str
-    genres: list[Genre]
     id: str
     label_code: int | None
     name: str
     sort_name: str
-    tags: list[Tag]
     type: (
         Literal[
             "Bootleg Production",
@@ -309,6 +309,7 @@ class Label(TypedDict):
             "Imprint",
             "Manufacturer",
             "Original Production",
+            "Production",
             "Publisher",
             "Reissue Production",
             "Rights Society",
@@ -316,6 +317,12 @@ class Label(TypedDict):
         | None
     )
     type_id: str | None
+
+
+class Label(RelationLabel):
+    aliases: list[Alias]
+    genres: list[Genre]
+    tags: list[Tag]
 
 
 class LabelInfo(TypedDict):
@@ -341,6 +348,7 @@ class RelationBase(_Period):
 ArtistRelationType = Literal[
     "arranger",
     "art direction",
+    "artists and repertoire",
     "artwork",
     "composer",
     "conductor",
@@ -418,10 +426,16 @@ class WorkRelation(RelationBase):
         "orchestration",
         "other version",
         "parts",
+        "performance",
         "revision of",
     ]
     ordering_key: NotRequired[int]
     work: Work
+
+
+class LabelRelation(RelationBase):
+    type: Literal["phonographic copyright", "produced for", "publishing"]
+    label: RelationLabel
 
 
 class Work(TypedDict):
@@ -439,6 +453,25 @@ class Work(TypedDict):
     work_relations: NotRequired[list[WorkRelation]]
 
 
+class RecordingRelease(TypedDict):
+    aliases: list[Alias]
+    artist_credit: list[ArtistCredit]
+    barcode: str | None
+    disambiguation: str
+    id: str
+    media: list[Medium]
+    packaging: ReleasePackaging | None
+    packaging_id: str | None
+    quality: ReleaseQuality
+    status: ReleaseStatus | None
+    status_id: str | None
+    text_representation: TextRepresentation
+    title: str
+    country: NotRequired[str | None]
+    date: NotRequired[str]
+    release_events: NotRequired[list[ReleaseEvent]]
+
+
 class Recording(TypedDict):
     aliases: list[Alias]
     artist_credit: list[ArtistCredit]
@@ -451,6 +484,8 @@ class Recording(TypedDict):
     artist_relations: NotRequired[list[ArtistRelation]]
     first_release_date: NotRequired[str]
     genres: NotRequired[list[Genre]]
+    label_relations: NotRequired[list[LabelRelation]]
+    releases: NotRequired[list[RecordingRelease]]
     tags: NotRequired[list[Tag]]
     url_relations: NotRequired[list[UrlRelation]]
     work_relations: NotRequired[list[WorkRelation]]
@@ -503,30 +538,14 @@ class ReleaseRelation(RelationBase):
     release: ReleaseRelationRelease
 
 
-class Release(TypedDict):
-    aliases: list[Alias]
-    artist_credit: list[ArtistCredit]
+class Release(RecordingRelease):
     asin: str | None
-    barcode: str | None
     cover_art_archive: CoverArtArchive
-    disambiguation: str
     genres: list[Genre]
-    id: str
     label_info: list[LabelInfo]
-    media: list[Medium]
-    packaging: ReleasePackaging | None
-    packaging_id: str | None
-    quality: ReleaseQuality
     release_group: ReleaseGroup
-    status: ReleaseStatus | None
-    status_id: str | None
     tags: list[Tag]
-    text_representation: TextRepresentation
-    title: str
     artist_relations: NotRequired[list[ArtistRelation]]
-    country: NotRequired[str | None]
-    date: NotRequired[str]
-    release_events: NotRequired[list[ReleaseEvent]]
     release_relations: NotRequired[list[ReleaseRelation]]
     url_relations: NotRequired[list[UrlRelation]]
 
